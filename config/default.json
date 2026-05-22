@@ -1,7 +1,7 @@
 {
   "data_dir": "../research_lab/data/exports",
   "state_dir": "state",
-  "symbols": ["BTC/USDT"],
+  "symbols": ["BTC/USDT", "SOL/USDT"],
   "timeframe": "15m",
   "cost": {
     "one_way": 0.0009
@@ -15,7 +15,17 @@
       "vol_ratio_thresh": 1.5,
       "vol_mult": 1.0,
       "reversal_pct": 0.3,
-      "dedup_window_h": 6
+      "dedup_window_h": 0
+    },
+    "SOL/USDT": {
+      "name": "conservative",
+      "zone_pct": 1.0,
+      "pos_thresh": 0.05,
+      "wick_body_thresh": 1.5,
+      "vol_ratio_thresh": 2.0,
+      "vol_mult": 1.2,
+      "reversal_pct": 0.4,
+      "dedup_window_h": 8
     }
   },
   "paper_strategies": [
@@ -44,6 +54,20 @@
       "flow_gate": "Q1Q2_reverse",
       "regime_gate": "compression_or_high_vol",
       "role": "watch"
+    },
+    {
+      "name": "SOL_short_edge030_Q1Q2",
+      "symbol": "SOL/USDT",
+      "enabled": true,
+      "mode": "paper",
+      "allowed_sides": [-1],
+      "setup_window_bars": 48,
+      "max_trade_bars": 960,
+      "target": "mid_range",
+      "stop": "edge_0.30",
+      "flow_gate": "Q1Q2_reverse",
+      "regime_gate": "all",
+      "role": "main_paper_expansion"
     }
   ]
 }

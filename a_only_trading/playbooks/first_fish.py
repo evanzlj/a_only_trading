@@ -20,6 +20,7 @@ class FirstFishConfig:
     role: str
     mode: str
     one_way_cost: float
+    allowed_sides: tuple[int, ...] | None = None
 
 
 def from_strategy(strategy: dict[str, Any], one_way_cost: float) -> FirstFishConfig:
@@ -34,6 +35,7 @@ def from_strategy(strategy: dict[str, Any], one_way_cost: float) -> FirstFishCon
         role=strategy.get("role", ""),
         mode=strategy.get("mode", "paper"),
         one_way_cost=one_way_cost,
+        allowed_sides=tuple(int(s) for s in strategy["allowed_sides"]) if "allowed_sides" in strategy else None,
     )
 
 
@@ -44,6 +46,9 @@ def run_first_fish(signals: pd.DataFrame, ohlcv: pd.DataFrame, cfg: FirstFishCon
 
     for _, signal in signals.iterrows():
         base = _base(signal, cfg)
+        if cfg.allowed_sides is not None and int(signal["side"]) not in cfg.allowed_sides:
+            events.append({**base, "event": "signal_filtered", "reason": "side_gate"})
+            continue
         if not _flow_gate_ok(signal, cfg.flow_gate):
             events.append({**base, "event": "signal_filtered", "reason": "flow_gate"})
             continue

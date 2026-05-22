@@ -16,7 +16,10 @@ Expected input layout:
 data/exports/
   ohlcv/btcusdt_15m.csv
   ohlcv/btcusdt_4h.csv
+  ohlcv/solusdt_15m.csv
+  ohlcv/solusdt_4h.csv
   taker_flow/btcusdt_15m.csv
+  taker_flow/solusdt_15m.csv
 ```
 
 Default config currently points to `../research_lab/data/exports` for local development.
@@ -35,4 +38,5 @@ Current strategy policy:
 
 - `BTC_highvol_edge030_Q1Q2` is the main paper strategy.
 - `BTC_combined_edge030_Q1Q2` is observation-only.
+- `SOL_short_edge030_Q1Q2` is the SOL short-only paper expansion strategy.
 - No live exchange orders are sent by this project yet.

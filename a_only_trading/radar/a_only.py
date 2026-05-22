@@ -75,12 +75,29 @@ def detect_a_only(features: pd.DataFrame, profile: dict) -> pd.DataFrame:
     signals = pd.DataFrame(rows)
     if signals.empty:
         return signals
+    signals = _dedup_signals(signals, float(profile.get("dedup_window_h", 0)))
     next_map = {}
     for idx in signals["idx"].to_numpy():
         pos = np.searchsorted(all_signal_idx, idx, side="right")
         next_map[int(idx)] = int(all_signal_idx[pos]) if pos < len(all_signal_idx) else len(df) - 1
     signals["next_signal_idx"] = signals["idx"].map(next_map).astype(int)
     return signals.reset_index(drop=True)
+
+
+def _dedup_signals(signals: pd.DataFrame, window_h: float) -> pd.DataFrame:
+    if signals.empty or window_h <= 0:
+        return signals
+    out = signals.sort_values("time").copy()
+    keep = []
+    last_time = None
+    for _, row in out.iterrows():
+        t = row["time"]
+        if last_time is not None and (t - last_time).total_seconds() / 3600 < window_h:
+            keep.append(False)
+            continue
+        keep.append(True)
+        last_time = t
+    return out[pd.Series(keep, index=out.index)].reset_index(drop=True)
 
 
 def _is_a_plus(row: pd.Series, side: int, profile: dict) -> bool:
